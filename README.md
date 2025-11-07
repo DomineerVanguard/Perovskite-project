@@ -77,49 +77,12 @@ pip install pandas numpy scikit-learn imblearn tpot matplotlib seaborn shap xgbo
 
 ### 2.3 Execution Steps
 #### Step 1: Data Preprocessing
-Run the preprocessing script (`pv_data_prep.py`) to handle encoding and missing values:
-```python
-from sklearn.preprocessing import LabelEncoder
-from sklearn.impute import SimpleImputer
-import pandas as pd
-
-data_ml1 = pd.read_excel("./PV-database.xlsx", sheet_name="Sheet1")
-# Label encoding for categorical features
-columns_to_process = ["Cell_architecture", "ETL_stack_sequence", ...]  # Full list in the script
-data_encoded = data_ml1.copy()
-encoding_maps = {}
-
-for col in columns_to_process:
-    le = LabelEncoder()
-    data_encoded[col] = le.fit_transform(data_encoded[col].astype(str))
-    encoding_maps[col] = dict(zip(le.classes_, le.transform(le.classes_)))
-
-# Save encoding maps
-with open("encoding_mappings-jv2.txt", "w") as f:
-    for col, mappings in encoding_maps.items():
-        f.write(f"=== {col} ===\n")
-        for cat, code in mappings.items():
-            f.write(f"{cat} -> {code}\n")
-
-# Missing value imputation
-impute_strategies = {"Cell_area_measured": "mean", "Perovskite_deposition_procedure": "most_frequent", ...}
-data_filled = data_encoded.copy()
-# Implement imputation (mean/mode/Random Forest) as per the script
-```
+Run the preprocessing script  to handle encoding and missing values:
 
 #### Step 2: Model Training & Evaluation
-Run `pv_modeling.py` to execute classification and regression tasks:
+To execute classification and regression tasks:
 1. **PCE Classification (3 categories)**:
    ```python
-   # Bin PCE into 3 categories
-   bins = [0, 9, 18, 27]
-   labels = ["Category1", "Category2", "Category3"]
-   data_filled["Category_encoded"] = pd.cut(data_filled["JV_reverse_scan_PCE"], bins=bins, labels=labels)
-   
-   # Balance data with RandomOverSampler
-   ros = RandomOverSampler(random_state=42)
-   X_res, y_res = ros.fit_resample(data_filled[feature_input], data_filled["Category_encoded"])
-   
    # Train with TPOTClassifier
    tpot_trainer = TPOTThreeClassTrainer(  # Predefined class in the script
        X_train=X_train, X_test=X_test, y_train=y_train, y_test=y_test,
