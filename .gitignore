@@ -1,0 +1,10 @@
+.DS_Store
+.venv/
+.env
+.env.*
+__pycache__/
+.ipynb_checkpoints/
+results/
+models/
+*.joblib
+datasets/perovskite_devices_all_used_for_training.xlsx
